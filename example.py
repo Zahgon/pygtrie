@@ -80,12 +80,7 @@ try:
 
     def getch():
         """Reads single character from standard input."""
-        attr = termios.tcgetattr(0)
-        try:
-            tty.setraw(0)
-            return sys.stdin.read(1)
-        finally:
-            termios.tcsetattr(0, termios.TCSADRAIN, attr)
+        pass
 
 except ImportError:
     try:

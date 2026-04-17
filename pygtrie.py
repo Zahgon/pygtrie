@@ -39,7 +39,7 @@ __author__ = 'Michal Nazarewicz <mina86@mina86.com>'
 __copyright__ = 'Copyright 2014 Google Inc.'
 
 
-import collections as _collections
+import collections as _collections; import collections.abc as _collections_abc
 
 # Python 2.x and 3.x compatibility stuff
 if hasattr(dict, 'iteritems'):
@@ -48,9 +48,7 @@ if hasattr(dict, 'iteritems'):
     _iterkeys = lambda d: d.iterkeys()
     def _sorted_iteritems(d):
         """Returns d's items in sorted order."""
-        items = d.items()
-        items.sort()
-        return iter(items)
+        pass
 else:
     _sorted_iteritems = lambda d: sorted(d.items())  # pylint: disable=invalid-name
     _iteritems = lambda d: iter(d.items())  # pylint: disable=invalid-name
@@ -137,18 +135,7 @@ class _Node(object):
             correspondence between original nodes in the trie and constructed
             nodes (see make_test_node_and_compress in test.py).
         """
-        def children():
-            """Recursively traverses all of node's children."""
-            for step, node in iteritems(self.children):
-                yield node.traverse(node_factory, path_conv, path + [step],
-                                    iteritems)
-
-        args = [path_conv, tuple(path), children()]
-
-        if self.value is not _SENTINEL:
-            args.append(self.value)
-
-        return node_factory(*args)
+        pass
 
     def __eq__(self, other):
         # Like iterate, we don't recurse so this works on deep tries.
@@ -281,7 +268,7 @@ _NONE_PAIR = type('NonePair', (tuple,), {
 })((None, None))
 
 
-class Trie(_collections.MutableMapping):
+class Trie(_collections_abc.MutableMapping):
     """A trie implementation with dict interface plus some extensions.
 
     Keys used with the :class:`pygtrie.Trie` must be iterable, yielding hashable
@@ -338,7 +325,7 @@ class Trie(_collections.MutableMapping):
         Args:
             enable: Whether to enable sorting of child nodes.
         """
-        self._sorted = enable
+        pass
 
     def clear(self):
         """Removes all the values from the trie."""
@@ -380,10 +367,7 @@ class Trie(_collections.MutableMapping):
             A new trie where each key from ``keys`` has been set to the given
             value.
         """
-        trie = cls()
-        for key in keys:
-            trie[key] = value
-        return trie
+        pass
 
     def _get_node(self, key, create=False):
         """Returns node for given key.  Creates it if requested.
@@ -532,7 +516,7 @@ class Trie(_collections.MutableMapping):
         This is equivalent to constructing a list from generator returned by
         :func:`Trie.iterivalues` which see for more detailed documentation.
         """
-        return list(self.itervalues(prefix=prefix, shallow=shallow))
+        pass
 
     # pylint: enable=arguments-differ
 
@@ -605,14 +589,14 @@ class Trie(_collections.MutableMapping):
 
         See :func:`Trie.has_node` for more detailed documentation.
         """
-        return bool(self.has_node(key) & self.HAS_VALUE)
+        pass
 
     def has_subtrie(self, key):
         """Returns whether given key is a prefix of another key in the trie.
 
         See :func:`Trie.has_node` for more detailed documentation.
         """
-        return bool(self.has_node(key) & self.HAS_SUBTRIE)
+        pass
 
     @staticmethod
     def _slice_maybe(key_or_slice):
@@ -630,11 +614,7 @@ class Trie(_collections.MutableMapping):
             TypeError: If ``key_or_slice`` is a slice whose stop or step are not
                 ``None`` In other words, only ``[key:]`` slices are valid.
         """
-        if isinstance(key_or_slice, slice):
-            if key_or_slice.stop is not None or key_or_slice.step is not None:
-                raise TypeError(key_or_slice)
-            return key_or_slice.start, True
-        return key_or_slice, False
+        pass
 
     def __getitem__(self, key_or_slice):
         """Returns value associated with given key or raises KeyError.
@@ -825,16 +805,7 @@ class Trie(_collections.MutableMapping):
         Raises:
             KeyError: If the trie is empty.
         """
-        if not self:
-            raise KeyError()
-        node = self._root
-        trace = [(None, node)]
-        while node.value is _SENTINEL:
-            step = next(_iterkeys(node.children))
-            node = node.children[step]
-            trace.append((step, node))
-        return (self._key_from_path((step for step, _ in trace[1:])),
-                        self._pop_from_node(node, trace))
+        pass
 
     def __delitem__(self, key_or_slice):
         """Deletes value associated with given key or raises KeyError.
@@ -900,18 +871,7 @@ class Trie(_collections.MutableMapping):
             ``(k, value)`` pairs denoting keys with associated values
             encountered on the way towards the specified key.
         """
-        node = self._root
-        path = self.__path_from_key(key)
-        pos = 0
-        while True:
-            if node.value is not _SENTINEL:
-                yield self._key_from_path(path[:pos]), node.value
-            if pos == len(path):
-                break
-            node = node.children.get(path[pos])
-            if not node:
-                break
-            pos += 1
+        pass
 
     def shortest_prefix(self, key):
         """Finds the shortest prefix of a key with a value.
@@ -943,7 +903,7 @@ class Trie(_collections.MutableMapping):
             equal ``key``) and ``value`` is a value associated with that key.
             If no node is found, ``(None, None)`` is returned.
         """
-        return next(self.prefixes(key), _NONE_PAIR)
+        pass
 
     def longest_prefix(self, key):
         """Finds the longest prefix of a key with a value.
@@ -975,10 +935,7 @@ class Trie(_collections.MutableMapping):
             equal ``key``) and ``value`` is a value associated with that key.
             If no node is found, ``(None, None)`` is returned.
         """
-        ret = _NONE_PAIR
-        for ret in self.prefixes(key):
-            pass
-        return ret
+        pass
 
     def __eq__(self, other):
         return self._root == other._root  # pylint: disable=protected-access
@@ -1150,10 +1107,7 @@ class Trie(_collections.MutableMapping):
             node.
 
         """
-        node, _ = self._get_node(prefix)
-        return node.traverse(node_factory, self._key_from_path,
-                             list(self.__path_from_key(prefix)),
-                             self._iteritems)
+        pass
 
 class CharTrie(Trie):
     """A variant of a :class:`pygtrie.Trie` which accepts strings as keys.
@@ -1235,10 +1189,7 @@ class StringTrie(Trie):
 
     @classmethod
     def fromkeys(cls, keys, value=None, separator='/'):  # pylint: disable=arguments-differ
-        trie = cls(separator=separator)
-        for key in keys:
-            trie[key] = value
-        return trie
+        pass
 
     def _path_from_key(self, key):
         return key.split(self._separator)
@@ -1247,7 +1198,7 @@ class StringTrie(Trie):
         return self._separator.join(path)
 
 
-class PrefixSet(_collections.MutableSet):  # pylint: disable=abstract-class-not-used
+class PrefixSet(_collections_abc.MutableSet):  # pylint: disable=abstract-class-not-used
     """A set of prefixes.
 
     :class:`pygtrie.PrefixSet` works similar to a normal set except it is said
